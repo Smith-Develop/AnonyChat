@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useChatListener } from '../hooks/useChatListener';
-import { Link } from 'react-router-dom';
 import ChatList from '../components/ChatList';
 import ChatRoom from '../components/ChatRoom';
+import DarkModeToggle from '../components/DarkModeToggle';
 
 export default function Dashboard() {
     const { user, logout } = useAuth();
@@ -21,7 +21,10 @@ export default function Dashboard() {
                         <h1 className="font-bold text-lg">Chats</h1>
                         <p className="text-xs text-gray-500">Logged in as {user?.email}</p>
                     </div>
-                    <button onClick={() => logout()} className="text-sm text-red-500 hover:underline">Logout</button>
+                    <div className="flex items-center gap-2">
+                        <DarkModeToggle />
+                        <button onClick={() => logout()} className="text-sm text-red-500 hover:underline">Logout</button>
+                    </div>
                 </div>
                 <div className="flex-1 overflow-y-auto">
                     <ChatList onSelectChat={setActiveChatId} activeChatId={activeChatId} />

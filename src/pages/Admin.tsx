@@ -3,6 +3,9 @@ import { AdminService, type UserData } from '../features/admin/adminService';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { NotificationService } from '../features/notifications/notificationService';
+import ThemeCustomizer from '../components/ThemeCustomizer';
+import { ThemeService } from '../features/theme/themeService';
+import DarkModeToggle from '../components/DarkModeToggle';
 
 export default function Admin() {
     const { user } = useAuth();
@@ -149,6 +152,7 @@ export default function Admin() {
         localStorage.setItem('appName', appName);
         localStorage.setItem('appIcon', appIcon);
         document.title = appName;
+        ThemeService.updateFavicon(appIcon); // Update favicon
         alert('Configuración de marca guardada');
     };
 
@@ -175,7 +179,10 @@ export default function Admin() {
             <div className="max-w-7xl mx-auto">
                 <div className="flex justify-between items-center mb-8">
                     <h1 className="text-3xl font-bold text-gray-900">Panel de Administración</h1>
-                    <Link to="/" className="text-blue-600 hover:underline">← Volver al Chat</Link>
+                    <div className="flex items-center gap-3">
+                        <DarkModeToggle />
+                        <Link to="/" className="text-blue-600 hover:underline">← Volver al Chat</Link>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -243,6 +250,9 @@ export default function Admin() {
 
                     {/* Settings Panel */}
                     <div className="space-y-6">
+                        {/* Theme Customization */}
+                        <ThemeCustomizer />
+
                         {/* App Branding */}
                         <div className="bg-white rounded-lg shadow p-6">
                             <h2 className="text-2xl font-semibold text-gray-800 mb-6">Marca de la App</h2>

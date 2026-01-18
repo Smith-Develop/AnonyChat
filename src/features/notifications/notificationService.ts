@@ -50,14 +50,30 @@ export const NotificationService = {
 
         return false;
     },
-    // Show browser notification
-    showNotification: (title: string, body: string) => {
+
+    // Show browser notification with message content
+    showNotification: (senderName: string, messageContent: string) => {
         if (Notification.permission === 'granted') {
-            new Notification(title, {
-                body,
+            const appName = localStorage.getItem('appName') || 'AnonyChat';
+            const appIcon = localStorage.getItem('appIcon') || '💬';
+
+            const notification = new Notification(`${appIcon} ${senderName}`, {
+                body: messageContent,
                 icon: '/logo.png',
-                badge: '/logo.png'
+                badge: '/logo.png',
+                tag: 'message-notification',
+                requireInteraction: false,
+                silent: false
             });
+
+            // Auto close after 5 seconds
+            setTimeout(() => notification.close(), 5000);
+
+            // Focus window when notification is clicked
+            notification.onclick = () => {
+                window.focus();
+                notification.close();
+            };
         }
     }
 };

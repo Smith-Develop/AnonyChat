@@ -3,19 +3,99 @@
 @tailwind utilities;
 
 :root {
-  --color-primary: #3b82f6; /* Default Blue */
-  --color-secondary: #64748b; /* Slate */
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  /* Theme colors - can be customized */
   --color-background: #ffffff;
+  --color-text: #1f2937;
+  --color-primary: #3b82f6;
+  --color-secondary: #6b7280;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #0f172a;
-    --color-text: #f8fafc;
-  }
+/* Dark mode overrides - IMPORTANT: Must override inline styles */
+html.dark,
+html.dark body,
+.dark {
+  --color-background: #1f2937 !important;
+  --color-text: #f9fafb !important;
+  --color-primary: #60a5fa !important;
+  --color-secondary: #9ca3af !important;
 }
 
 body {
-    background-color: var(--color-background);
-    color: var(--color-text);
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Override Tailwind background colors to use theme */
+@layer utilities {
+  .bg-white {
+    background-color: var(--color-background) !important;
+  }
+
+  .bg-gray-50 {
+    background-color: color-mix(in srgb, var(--color-background) 95%, var(--color-text) 5%) !important;
+  }
+
+  .bg-gray-100 {
+    background-color: color-mix(in srgb, var(--color-background) 90%, var(--color-text) 10%) !important;
+  }
+
+  .bg-gray-200 {
+    background-color: color-mix(in srgb, var(--color-background) 80%, var(--color-text) 20%) !important;
+  }
+
+  .text-gray-900 {
+    color: var(--color-text) !important;
+  }
+
+  .text-gray-800 {
+    color: color-mix(in srgb, var(--color-text) 90%, var(--color-background) 10%) !important;
+  }
+
+  .text-gray-700 {
+    color: color-mix(in srgb, var(--color-text) 80%, var(--color-background) 20%) !important;
+  }
+
+  .text-gray-600 {
+    color: color-mix(in srgb, var(--color-text) 70%, var(--color-background) 30%) !important;
+  }
+
+  .text-gray-500 {
+    color: color-mix(in srgb, var(--color-text) 60%, var(--color-background) 40%) !important;
+  }
+
+  .text-gray-400 {
+    color: color-mix(in srgb, var(--color-text) 50%, var(--color-background) 50%) !important;
+  }
+
+  .border-gray-300 {
+    border-color: color-mix(in srgb, var(--color-text) 30%, var(--color-background) 70%) !important;
+  }
+
+  .bg-primary {
+    background-color: var(--color-primary) !important;
+  }
+
+  .text-primary {
+    color: var(--color-primary) !important;
+  }
+
+  .bg-secondary {
+    background-color: var(--color-secondary) !important;
+  }
+
+  .text-secondary {
+    color: var(--color-secondary) !important;
+  }
 }

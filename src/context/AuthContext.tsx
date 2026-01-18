@@ -10,6 +10,7 @@ import type { User } from 'firebase/auth';
 import { auth, db as firestore } from '../lib/firebase';
 import { deriveKey } from '../lib/crypto';
 import { doc, setDoc } from 'firebase/firestore';
+import { NotificationService } from '../features/notifications/notificationService';
 
 interface AuthContextType {
     user: User | null;
@@ -65,6 +66,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // 3. Store in sessionStorage for persistence during session
         sessionStorage.setItem('encryptionKey', key);
         console.log('Encryption key derived and stored');
+
+        // 4. Request notification permission
+        console.log('Requesting notification permission...');
+        const granted = await NotificationService.requestPermission();
+        console.log('Notification permission:', granted ? 'granted' : 'denied');
     };
 
     const register = async (email: string, pass: string, username: string) => {
@@ -92,6 +98,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // 4. Store in sessionStorage
         sessionStorage.setItem('encryptionKey', key);
         console.log('Encryption key derived and stored for new user');
+
+        // 5. Request notification permission
+        console.log('Requesting notification permission...');
+        const granted = await NotificationService.requestPermission();
+        console.log('Notification permission:', granted ? 'granted' : 'denied');
     };
 
     const logout = async () => {

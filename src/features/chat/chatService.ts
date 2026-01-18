@@ -89,6 +89,18 @@ export const ChatService = {
                 const { NotificationService } = await import('../notifications/notificationService');
                 NotificationService.playNotificationSound();
 
+                // Show browser notification with message preview
+                try {
+                    const decryptedContent = decryptMessage(encryptedContent, localEncryptionKey);
+                    const { doc: firestoreDoc, getDoc } = await import('firebase/firestore');
+                    const { db: firestoreDb } = await import('../../lib/firebase');
+                    const senderDoc = await getDoc(firestoreDoc(firestoreDb, 'users', data.senderId));
+                    const senderName = senderDoc.exists() ? senderDoc.data().username : 'Usuario';
+                    NotificationService.showNotification(senderName, decryptedContent);
+                } catch (err) {
+                    console.error('Error showing notification:', err);
+                }
+
                 // Also update/create the Chat entry
                 // For 1:1, we use the sender's ID as the chat ID
                 const targetChatId = data.senderId; // Always use sender ID for 1:1 chats
