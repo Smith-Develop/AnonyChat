@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #3b82f6; /* Default Blue */
+  --color-secondary: #64748b; /* Slate */
+  --color-background: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #0f172a;
+    --color-text: #f8fafc;
+  }
+}
+
+body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
