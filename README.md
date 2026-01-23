@@ -1,6 +1,6 @@
 # 👻 AnonyChat - Mensajería Segura de Persistencia Cero
 
-![Banner de AnonyChat](https://github.com/user-attachments/assets/4153a341-cf17-4cf7-913a-7105da3b406a)
+![Banner de AnonyChat](public/banner.png)
 
 AnonyChat es una aplicación de mensajería segura y centrada en la privacidad, diseñada con una arquitectura de **"Persistencia Cero"**. Los mensajes se cifran localmente, se transmiten a través de Firebase y **se eliminan automáticamente de la nube** inmediatamente después de su entrega. Tus datos viven solo en tu dispositivo.
 
