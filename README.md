@@ -1,6 +1,6 @@
 # 👻 AnonyChat - Mensajería Segura de Persistencia Cero
 
-![Banner de AnonyChat](<!-- Insertar Imagen del Banner Aquí -->)
+![Banner de AnonyChat](https://github.com/user-attachments/assets/4153a341-cf17-4cf7-913a-7105da3b406a)
 
 AnonyChat es una aplicación de mensajería segura y centrada en la privacidad, diseñada con una arquitectura de **"Persistencia Cero"**. Los mensajes se cifran localmente, se transmiten a través de Firebase y **se eliminan automáticamente de la nube** inmediatamente después de su entrega. Tus datos viven solo en tu dispositivo.
 
@@ -8,7 +8,8 @@ AnonyChat es una aplicación de mensajería segura y centrada en la privacidad, 
 
 - **🔐 Cifrado de Extremo a Extremo**: Los mensajes se cifran en tu dispositivo antes de enviarse y solo el destinatario puede descifrarlos.
 - **☁️ Persistencia Cero**: El servidor actúa solo como un retransmisor. Los mensajes se eliminan de Firebase Realtime Database instantáneamente después de la entrega.
-- **📱 PWA Ready**: Instalable como una aplicación nativa en móviles y escritorio con capacidades offline.
+- **� Sistema de Notificaciones Inteligente**: Notificaciones push integradas con sonidos personalizables y alertas visuales.
+- **�📱 PWA Ready**: Instalable como una aplicación nativa en móviles y escritorio con capacidades offline.
 - **👤 Avatares de Usuario**: Fotos de perfil personalizables sincronizadas entre dispositivos.
 - **🌍 Internacionalización**: Soporte completo para Español (🇪🇸) e Inglés (🇺🇸).
 - **🛡️ Panel de Admin**: Panel especializado para gestión de usuarios y monitoreo del sistema.
@@ -16,34 +17,66 @@ AnonyChat es una aplicación de mensajería segura y centrada en la privacidad, 
 
 ## 📸 Capturas de Pantalla
 
-### Inicio de Sesión
-*Entrada segura con selección de idioma.*
-![Pantalla de Login](<!-- Insertar Captura de Login Aquí -->)
+### 1. Inicio de Sesión
+*Entrada segura con selección de idioma y tema.*
+| Escritorio | Móvil |
+| :---: | :---: |
+| ![Login Desk](https://github.com/user-attachments/assets/4153a341-cf17-4cf7-913a-7105da3b406a) | ![Login Mobile](https://github.com/user-attachments/assets/4603890b-87a0-44af-95e2-89ac36c53167) |
 
-### Dashboard y Lista de Chats
-*Gestiona tus conversaciones con previsualizaciones en tiempo real.*
-![Pantalla de Dashboard](<!-- Insertar Captura de Dashboard Aquí -->)
+### 2. Dashboard y Lista de Chats
+*Vista principal con lista de conversaciones activas, estados de lectura y previsualización de mensajes descifrados.*
+| Escritorio | Móvil |
+| :---: | :---: |
+| ![Dashboard Desk](https://github.com/user-attachments/assets/853a6c1a-6190-44ed-ac7f-871c779ceaad) | ![Dashboard Mobile](https://github.com/user-attachments/assets/d792a5f4-9f03-41a3-aa4c-d55ea696a72b) |
 
-### Sala de Chat Segura
-*Mensajería en tiempo real con borrado instantáneo en la nube.*
-![Pantalla de Chat](<!-- Insertar Captura de Chat Aquí -->)
+### 3. Sala de Chat Segura
+*Interfaz de chat en tiempo real. Los mensajes aquí mostrados están almacenados solo localmente en IndexedDB.*
+| Escritorio | Móvil |
+| :---: | :---: |
+| ![Chat Room Desk](https://github.com/user-attachments/assets/89c99609-80cc-4856-816d-1fe82a98aaa8) | ![Chat Room Mobile](https://github.com/user-attachments/assets/78939c23-c8c4-4482-9dd6-f6db1fe5dc45) |
 
-### Perfil de Usuario
-*Personaliza tu avatar, idioma y seguridad.*
-![Pantalla de Perfil](<!-- Insertar Captura de Perfil Aquí -->)
+### 4. Perfil de Usuario
+*Gestión de cuenta, cambio de contraseña, selección de idioma, y personalización de avatar.*
+![Profile](https://github.com/user-attachments/assets/6f3b8fa2-974b-4bef-bf96-6890fd52fa8b)
 
-### Panel de Administración
-*Gestión de usuarios y supervisión (Solo Admin).*
-![Pantalla de Admin](<!-- Insertar Captura de Admin Aquí -->)
+### 5. Nuevo Chat
+*Buscador de usuarios para iniciar nuevas conversaciones privadas.*
+![New Chat](https://github.com/user-attachments/assets/f348ff18-342f-4fc9-af13-b3d1a4a761fc)
 
-## 🛠️ Tecnologías
+### 6. Panel de Administración
+*Control total sobre los usuarios registrados (Vista solo para administradores).*
+![Admin Panel](https://github.com/user-attachments/assets/d5da9bbd-4d17-4cd7-9b7f-47d4026a40b6)
 
-- **Frontend**: React 18, TypeScript, Vite
-- **Estilos**: Tailwind CSS, PostCSS
-- **Estado/Almacenamiento**: Dexie.js (IndexedDB), React Context API
-- **Backend/Auth**: Firebase Auth, Firestore (Perfiles), Realtime Database (Relay de Mensajes)
-- **Cifrado**: Web Crypto API (AES-GCM)
-- **Internacionalización**: i18next, react-i18next
+---
+
+## 🧩 Arquitectura y Componentes
+
+La aplicación está construida de manera modular utilizando React y TypeScript. A continuación, se detallan los componentes y servicios principales:
+
+### Servicios Core (`src/features/`)
+*   **`ChatService`**: El corazón de la lógica de mensajería.
+    *   **Envío (Fan-out)**: Cifra el mensaje y lo envía a la bandeja de entrada de cada destinatario en Firebase RTDB.
+    *   **Recepción (Listen)**: Escucha nuevos nodos hijos en la ruta del usuario, descarga el mensaje, lo descifra y lo guarda en `Dexie` (IndexedDB).
+    *   **Auto-Borrado**: Una vez el mensaje es recibido y guardado localmente, envía una orden para eliminarlo del servidor, logrando la "Persistencia Cero".
+    *   **SyncProfiles**: Sincroniza las fotos de perfil de Firestore con la base de datos local para mostrar avatares actualizados incluso offline.
+
+*   **`NotificationService`**: Sistema completo de alertas.
+    *   **Integración FCM**: Utiliza Firebase Cloud Messaging para recibir push notifications incluso si la app está en segundo plano.
+    *   **Web Audio API**: Genera sonidos personalizados (Beep, Ding, Pop, Chime) sintéticamente sin necesidad de archivos de audio externos.
+    *   **Service Worker**: Gestiona notificaciones persistentes en móviles y escritorio.
+
+### Componentes UI (`src/components/`)
+*   **`ChatList`**: Renderiza la lista lateral de conversaciones. Se suscribe a `Dexie` mediante `useLiveQuery` para actualizaciones reactivas en tiempo real. Maneja la lógica de "último mensaje" y contadores de no leídos.
+*   **`ChatRoom`**: La vista de la conversación. Gestiona la entrada de texto, el scroll automático, y el renderizado de burbujas de mensaje (propias vs ajenas).
+*   **`ProtectedRoute`**: Wrapper de seguridad que valida el estado de autenticación (y rol de admin) antes de permitir el acceso a rutas privadas.
+*   **`ThemeCustomizer` y `DarkModeToggle`**: Gestionan la preferencia visual del usuario (colores y modo oscuro), persistiendo la configuración en `localStorage`.
+
+### Páginas (`src/pages/`)
+*   **`Dashboard`**: Contenedor principal. Orquesta la disposición responsiva entre `ChatList` y `ChatRoom`.
+*   **`Login`**: Gestiona la autenticación con Firebase Auth. Incluye validaciones, manejo de errores y selección de idioma inicial.
+*   **`Profile`**: Permite al usuario gestionar su identidad. Aquí se realizan las escrituras a Firestore para actualizar datos públicos (Avatar, Nombre).
+
+---
 
 ## 🚀 Guía de Configuración e Instalación
 
@@ -54,14 +87,10 @@ AnonyChat es una aplicación de mensajería segura y centrada en la privacidad, 
 
 ### 1. Configuración de Firebase
 
-Para que la aplicación funcione, necesitas configurar un proyecto en Firebase:
-
 1.  Ve a [Firebase Console](https://console.firebase.google.com/) y crea un nuevo proyecto.
-2.  **Authentication**:
-    *   Habilita el método de inicio de sesión **Email/Password**.
-3.  **Firestore Database**:
-    *   Crea una base de datos en modo producción.
-    *   **Reglas de Seguridad**:
+2.  **Authentication**: Habilita **Email/Password**.
+3.  **Firestore Database**: Crea una base de datos.
+    *   **Reglas**:
         ```javascript
         rules_version = '2';
         service cloud.firestore {
@@ -73,18 +102,15 @@ Para que la aplicación funcione, necesitas configurar un proyecto en Firebase:
           }
         }
         ```
-4.  **Realtime Database**:
-    *   Crea una base de datos (se usará para el tránsito de mensajes).
-    *   **Reglas de Seguridad**:
+4.  **Realtime Database**: Crea una base de datos.
+    *   **Reglas**:
         ```json
         {
           "rules": {
             "messages": {
               "$userId": {
-                // Solo el dueño puede leer/borrar sus mensajes
                 ".read": "auth != null && auth.uid === $userId",
-                ".write": "auth != null", 
-                // Cualquiera autenticado puede escribir (enviar) mensajes a otros
+                ".write": "auth != null",
                 "$messageId": {
                   ".validate": "newData.hasChildren(['content', 'senderId', 'timestamp'])"
                 }
@@ -93,9 +119,7 @@ Para que la aplicación funcione, necesitas configurar un proyecto en Firebase:
           }
         }
         ```
-5.  **Obtener Credenciales**:
-    *   Ve a Configuración del Proyecto -> General -> Tus apps -> Aplicación web.
-    *   Copia las credenciales (`apiKey`, `authDomain`, etc.).
+5.  **Obtener Credenciales**: Copia la configuración de la Web App desde la consola.
 
 ### 2. Instalación Local
 
@@ -111,38 +135,22 @@ Para que la aplicación funcione, necesitas configurar un proyecto en Firebase:
     ```
 
 3.  **Configurar Entorno**
-    Copia el archivo de ejemplo y configura tus credenciales:
     ```bash
     cp .env.example .env
     ```
-    Edita `.env` y pega tus claves de Firebase obtenidas en el paso anterior.
+    Edita `.env` con tus credenciales de Firebase.
 
-4.  **Ejecutar Servidor de Desarrollo**
+4.  **Ejecutar Servidor**
     ```bash
     npm run dev
     ```
 
 ## 📦 Despliegue
 
-### Opción 1: Vercel (Recomendado)
+### Vercel (Recomendado)
 1.  Instala Vercel CLI: `npm i -g vercel`
-2.  Ejecuta `vercel` en la raíz del proyecto.
-3.  Configura las variables de entorno en el panel de Vercel (copia el contenido de tu `.env`).
-
-### Opción 2: Firebase Hosting
-1.  Inicializa hosting: `firebase init hosting`
-2.  Configura el directorio público como `dist`.
-3.  Configura como SPA (Single Page App): Sí.
-4.  Construye: `npm run build`
-5.  Despliega: `firebase deploy`
-
-## 🔒 Modelo de Seguridad
-
-1.  **Alice envía mensaje**: El contenido se cifra con AES-GCM usando la clave compartida del chat.
-2.  **Transferencia**: El payload cifrado se sube a Firebase Realtime Database.
-3.  **Bob recibe**: Su app escucha el nodo, descarga el payload y lo descifra localmente.
-4.  **Limpieza**: Las apps de Alice y Bob activan independientemente un comando de borrado para eliminar el payload cifrado de la nube.
-5.  **Resultado**: El mensaje existe SOLO en el IndexedDB local de Alice y Bob.
+2.  Ejecuta `vercel` en la raíz.
+3.  Configura las variables de entorno en el dashboard de Vercel.
 
 ## 📄 Licencia
 
