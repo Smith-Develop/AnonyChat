@@ -1,108 +1,149 @@
-# 👻 AnonyChat - Secure Zero-Persistence Messaging
+# 👻 AnonyChat - Mensajería Segura de Persistencia Cero
 
-![AnonyChat Banner](<!-- Insert Banner Image Here -->)
+![Banner de AnonyChat](<!-- Insertar Imagen del Banner Aquí -->)
 
-AnonyChat is a secure, privacy-focused messaging application designed with a **"Zero-Persistence"** architecture. Messages are encrypted locally, transmitted via Firebase, and **automatically deleted from the cloud** immediately upon delivery. Your data lives only on your device.
+AnonyChat es una aplicación de mensajería segura y centrada en la privacidad, diseñada con una arquitectura de **"Persistencia Cero"**. Los mensajes se cifran localmente, se transmiten a través de Firebase y **se eliminan automáticamente de la nube** inmediatamente después de su entrega. Tus datos viven solo en tu dispositivo.
 
-## ✨ Key Features
+## ✨ Características Principales
 
-- **🔐 End-to-End Encryption**: Messages are encrypted on your device before sending and decrypted only by the recipient.
-- **☁️ Zero-Persistence**: The server acts only as a relay. Messages are deleted from Firebase Realtime Database instantly after delivery.
-- **📱 PWA Ready**: Installable as a native app on mobile and desktop with offline capabilities.
-- **👤 User Avatars**: Customizable profile pictures synced across devices.
-- **🌍 Internationalization**: Full support for English (🇺🇸) and Spanish (🇪🇸).
-- **🛡️ Admin Dashboard**: specialized panel for user management and system monitoring.
-- **🌙 Dark Mode**: Built-in dark/light theme switching.
+- **🔐 Cifrado de Extremo a Extremo**: Los mensajes se cifran en tu dispositivo antes de enviarse y solo el destinatario puede descifrarlos.
+- **☁️ Persistencia Cero**: El servidor actúa solo como un retransmisor. Los mensajes se eliminan de Firebase Realtime Database instantáneamente después de la entrega.
+- **📱 PWA Ready**: Instalable como una aplicación nativa en móviles y escritorio con capacidades offline.
+- **👤 Avatares de Usuario**: Fotos de perfil personalizables sincronizadas entre dispositivos.
+- **🌍 Internacionalización**: Soporte completo para Español (🇪🇸) e Inglés (🇺🇸).
+- **🛡️ Panel de Admin**: Panel especializado para gestión de usuarios y monitoreo del sistema.
+- **🌙 Modo Oscuro**: Cambio de tema claro/oscuro integrado.
 
-## 📸 Screenshots
+## 📸 Capturas de Pantalla
 
-### Login & Authentication
-*Secure entry with language selection.*
-![Login Screen](<!-- Insert Login Screenshot Here -->)
+### Inicio de Sesión
+*Entrada segura con selección de idioma.*
+![Pantalla de Login](<!-- Insertar Captura de Login Aquí -->)
 
-### Dashboard & Chat List
-*Manage your conversations with real-time previews.*
-![Dashboard Screen](<!-- Insert Dashboard Screenshot Here -->)
+### Dashboard y Lista de Chats
+*Gestiona tus conversaciones con previsualizaciones en tiempo real.*
+![Pantalla de Dashboard](<!-- Insertar Captura de Dashboard Aquí -->)
 
-### Secure Chat Room
-*Real-time messaging with instant cloud deletion.*
-![Chat Room Screen](<!-- Insert Chat Room Screenshot Here -->)
+### Sala de Chat Segura
+*Mensajería en tiempo real con borrado instantáneo en la nube.*
+![Pantalla de Chat](<!-- Insertar Captura de Chat Aquí -->)
 
-### User Profile & Settings
-*Customize your avatar, language, and security settings.*
-![Profile Screen](<!-- Insert Profile Screenshot Here -->)
+### Perfil de Usuario
+*Personaliza tu avatar, idioma y seguridad.*
+![Pantalla de Perfil](<!-- Insertar Captura de Perfil Aquí -->)
 
-### Admin Panel
-*User management and system oversight (Admin only).*
-![Admin Panel Screen](<!-- Insert Admin Panel Screenshot Here -->)
+### Panel de Administración
+*Gestión de usuarios y supervisión (Solo Admin).*
+![Pantalla de Admin](<!-- Insertar Captura de Admin Aquí -->)
 
-## 🛠️ Tech Stack
+## 🛠️ Tecnologías
 
 - **Frontend**: React 18, TypeScript, Vite
-- **Styling**: Tailwind CSS, PostCSS
-- **State/Storage**: Dexie.js (IndexedDB), React Context API
-- **Backend/Auth**: Firebase Auth, Firestore (Profiles), Realtime Database (Message Relay)
-- **Encryption**: Web Crypto API (AES-GCM)
-- **Internationalization**: i18next, react-i18next
+- **Estilos**: Tailwind CSS, PostCSS
+- **Estado/Almacenamiento**: Dexie.js (IndexedDB), React Context API
+- **Backend/Auth**: Firebase Auth, Firestore (Perfiles), Realtime Database (Relay de Mensajes)
+- **Cifrado**: Web Crypto API (AES-GCM)
+- **Internacionalización**: i18next, react-i18next
 
-## 🚀 Getting Started
+## 🚀 Guía de Configuración e Instalación
 
-### Prerequisites
+### Prerrequisitos
 - Node.js (v18+)
-- npm or yarn
+- npm o yarn
+- Una cuenta de Google para Firebase
 
-### Installation
+### 1. Configuración de Firebase
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/anonychat.git
-   cd anonychat
-   ```
+Para que la aplicación funcione, necesitas configurar un proyecto en Firebase:
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+1.  Ve a [Firebase Console](https://console.firebase.google.com/) y crea un nuevo proyecto.
+2.  **Authentication**:
+    *   Habilita el método de inicio de sesión **Email/Password**.
+3.  **Firestore Database**:
+    *   Crea una base de datos en modo producción.
+    *   **Reglas de Seguridad**:
+        ```javascript
+        rules_version = '2';
+        service cloud.firestore {
+          match /databases/{database}/documents {
+            match /users/{userId} {
+              allow read: if request.auth != null;
+              allow write: if request.auth != null && request.auth.uid == userId;
+            }
+          }
+        }
+        ```
+4.  **Realtime Database**:
+    *   Crea una base de datos (se usará para el tránsito de mensajes).
+    *   **Reglas de Seguridad**:
+        ```json
+        {
+          "rules": {
+            "messages": {
+              "$userId": {
+                // Solo el dueño puede leer/borrar sus mensajes
+                ".read": "auth != null && auth.uid === $userId",
+                ".write": "auth != null", 
+                // Cualquiera autenticado puede escribir (enviar) mensajes a otros
+                "$messageId": {
+                  ".validate": "newData.hasChildren(['content', 'senderId', 'timestamp'])"
+                }
+              }
+            }
+          }
+        }
+        ```
+5.  **Obtener Credenciales**:
+    *   Ve a Configuración del Proyecto -> General -> Tus apps -> Aplicación web.
+    *   Copia las credenciales (`apiKey`, `authDomain`, etc.).
 
-3. **Configure Environment**
-   Create a `.env` file in the root directory with your Firebase config:
-   ```env
-   VITE_FIREBASE_API_KEY=your_api_key
-   VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-   VITE_FIREBASE_PROJECT_ID=your_project_id
-   VITE_FIREBASE_STORAGE_BUCKET=your_bucket.appspot.com
-   VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-   VITE_FIREBASE_APP_ID=your_app_id
-   VITE_FIREBASE_DATABASE_URL=https://your_project.firebaseio.com
-   VITE_VAPID_KEY=your_fcm_vapid_key
-   ```
+### 2. Instalación Local
 
-4. **Run Development Server**
-   ```bash
-   npm run dev
-   ```
+1.  **Clonar el repositorio**
+    ```bash
+    git clone https://github.com/tu-usuario/anonychat.git
+    cd anonychat
+    ```
 
-## 🏗️ Project Structure
+2.  **Instalar dependencias**
+    ```bash
+    npm install
+    ```
 
-```
-src/
-├── components/     # Reusable UI components (ChatRoom, ChatList, Modals)
-├── context/        # Global state (Auth, Theme)
-├── features/       # Business logic (ChatService, NotificationService)
-├── lib/            # Utilities (Firebase init, Crypto, DB schema)
-├── locales/        # Translation JSONs (en, es)
-├── pages/          # Full page views (Login, Dashboard, Profile, Admin)
-└── hooks/          # Custom React hooks
-```
+3.  **Configurar Entorno**
+    Copia el archivo de ejemplo y configura tus credenciales:
+    ```bash
+    cp .env.example .env
+    ```
+    Edita `.env` y pega tus claves de Firebase obtenidas en el paso anterior.
 
-## 🔒 Security Model
+4.  **Ejecutar Servidor de Desarrollo**
+    ```bash
+    npm run dev
+    ```
 
-1. **Alice sends message**: Content is encrypted with AES-GCM using the chat's shared key.
-2. **Transfer**: Encrypted payload is pushed to Firebase Realtime Database.
-3. **Bob receives message**: app listens to the node, downloads the payload, and decrypts it locally.
-4. **Cleanup**: Alice & Bob's apps independently trigger a delete command to remove the encrypted payload from Firebase.
-5. **Result**: The message exists ONLY in Alice and Bob's local IndexedDB.
+## 📦 Despliegue
 
-## 📄 License
+### Opción 1: Vercel (Recomendado)
+1.  Instala Vercel CLI: `npm i -g vercel`
+2.  Ejecuta `vercel` en la raíz del proyecto.
+3.  Configura las variables de entorno en el panel de Vercel (copia el contenido de tu `.env`).
 
-This project is licensed under the MIT License.
+### Opción 2: Firebase Hosting
+1.  Inicializa hosting: `firebase init hosting`
+2.  Configura el directorio público como `dist`.
+3.  Configura como SPA (Single Page App): Sí.
+4.  Construye: `npm run build`
+5.  Despliega: `firebase deploy`
+
+## 🔒 Modelo de Seguridad
+
+1.  **Alice envía mensaje**: El contenido se cifra con AES-GCM usando la clave compartida del chat.
+2.  **Transferencia**: El payload cifrado se sube a Firebase Realtime Database.
+3.  **Bob recibe**: Su app escucha el nodo, descarga el payload y lo descifra localmente.
+4.  **Limpieza**: Las apps de Alice y Bob activan independientemente un comando de borrado para eliminar el payload cifrado de la nube.
+5.  **Resultado**: El mensaje existe SOLO en el IndexedDB local de Alice y Bob.
+
+## 📄 Licencia
+
+Este proyecto está bajo la Licencia MIT.
