@@ -57,6 +57,7 @@
         "email": "Email",
         "password": "Password",
         "submit": "Log In",
+        "register": "Register",
         "emailPlaceholder": "your@email.com",
         "passwordPlaceholder": "••••••••",
         "footer": "© 2024 AnonyChat. Secure & Private."

@@ -4,6 +4,10 @@
 
 AnonyChat es una aplicación de mensajería segura y centrada en la privacidad, diseñada con una arquitectura de **"Persistencia Cero"**. Los mensajes se cifran localmente, se transmiten a través de Firebase y **se eliminan automáticamente de la nube** inmediatamente después de su entrega. Tus datos viven solo en tu dispositivo.
 
+> [!TIP]
+> **🚀 ¡Prueba la Demo en Vivo!**
+> Accede a la aplicación desplegada aquí: [https://anonychat-demo.vercel.app](https://anonychat-demo.vercel.app) (¡Registrate y pruébalo!)
+
 ## ✨ Características Principales
 
 - **🔐 Cifrado de Extremo a Extremo**: Los mensajes se cifran en tu dispositivo antes de enviarse y solo el destinatario puede descifrarlos.
