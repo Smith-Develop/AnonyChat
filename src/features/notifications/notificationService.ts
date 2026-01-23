@@ -1,79 +1,117 @@
-// Notification Service for playing sounds when messages arrive
-// Using Web Audio API to generate sounds without external files
+import { messaging } from '../../lib/firebase';
+import { getToken, onMessage } from 'firebase/messaging';
 
 export const NotificationService = {
     // Generate and play notification sound using Web Audio API
     playNotificationSound: () => {
         const soundId = localStorage.getItem('notificationSound') || 'beep';
-
         if (soundId === 'none') return;
-
         try {
             const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-
             switch (soundId) {
-                case 'beep':
-                    playBeep(audioContext);
-                    break;
-                case 'ding':
-                    playDing(audioContext);
-                    break;
-                case 'pop':
-                    playPop(audioContext);
-                    break;
-                case 'chime':
-                    playChime(audioContext);
-                    break;
-                default:
-                    playBeep(audioContext);
+                case 'beep': playBeep(audioContext); break;
+                case 'ding': playDing(audioContext); break;
+                case 'pop': playPop(audioContext); break;
+                case 'chime': playChime(audioContext); break;
+                default: playBeep(audioContext);
             }
         } catch (err) {
             console.error('Error playing notification sound:', err);
         }
     },
 
-    // Request notification permission (for browser notifications)
-    requestPermission: async (): Promise<boolean> => {
-        if (!('Notification' in window)) {
-            console.log('This browser does not support notifications');
-            return false;
+    // Initialize FCM and request permission
+    init: async (): Promise<string | null> => {
+        if (!messaging) {
+            console.warn('Messaging not supported (no serviceWorker?)');
+            return null;
         }
 
-        if (Notification.permission === 'granted') {
-            return true;
-        }
-
-        if (Notification.permission !== 'denied') {
+        try {
             const permission = await Notification.requestPermission();
-            return permission === 'granted';
-        }
+            if (permission === 'granted') {
+                try {
+                    const token = await getToken(messaging);
+                    console.log('FCM Token:', token);
 
-        return false;
+                    // Foreground message listener
+                    onMessage(messaging, (payload) => {
+                        console.log('Message received in foreground:', payload);
+                        const { title, body } = payload.notification || {};
+                        if (title && body) {
+                            NotificationService.showNotification(title, body);
+                            NotificationService.playNotificationSound();
+                        }
+                    });
+
+                    return token;
+                } catch (getTokenErr) {
+                    console.error('Error retrieving token:', getTokenErr);
+                    return null;
+                }
+            } else {
+                console.warn('Permission denied');
+                return null;
+            }
+        } catch (error) {
+            console.error('An error occurred while retrieving token. ', error);
+            return null;
+        }
+    },
+
+    requestPermission: async (): Promise<boolean> => {
+        const token = await NotificationService.init();
+        return !!token;
     },
 
     // Show browser notification with message content
-    showNotification: (senderName: string, messageContent: string) => {
+    showNotification: async (senderName: string, messageContent: string) => {
         if (Notification.permission === 'granted') {
-            const appName = localStorage.getItem('appName') || 'AnonyChat';
             const appIcon = localStorage.getItem('appIcon') || '💬';
 
-            const notification = new Notification(`${appIcon} ${senderName}`, {
+            const title = `${appIcon} ${senderName}`;
+            const options: any = {
                 body: messageContent,
                 icon: '/logo.png',
                 badge: '/logo.png',
                 tag: 'message-notification',
                 requireInteraction: false,
-                silent: false
-            });
-
-            // Auto close after 5 seconds
-            setTimeout(() => notification.close(), 5000);
-
-            // Focus window when notification is clicked
-            notification.onclick = () => {
-                window.focus();
-                notification.close();
+                silent: false,
+                vibrate: [200, 100, 200]
             };
+
+            try {
+                // Priority: Try to use Persistent Notifications (Service Worker) -> Standard on Mobile
+                if ('serviceWorker' in navigator) {
+                    const registration = await navigator.serviceWorker.getRegistration();
+                    if (registration) {
+                        console.log('Using SW for notification');
+                        registration.showNotification(title, options);
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error('SW Notification failed, falling back:', err);
+            }
+
+            // Fallback: Non-persistent notification (Desktop mainly)
+            try {
+                const notification = new Notification(title, options);
+
+                // Auto close after 5 seconds
+                setTimeout(() => notification.close(), 5000);
+
+                // Focus window when notification is clicked
+                notification.onclick = (e) => {
+                    e.preventDefault();
+                    window.focus();
+                    notification.close();
+                };
+            } catch (err) {
+                console.error('Standard Notification failed:', err);
+            }
+        } else {
+            console.warn('Notification permission not granted');
         }
     }
 };

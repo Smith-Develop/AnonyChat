@@ -8,9 +8,7 @@ import {
     getDoc
 } from 'firebase/firestore';
 import {
-    createUserWithEmailAndPassword,
-    deleteUser as deleteAuthUser,
-    sendPasswordResetEmail
+    createUserWithEmailAndPassword
 } from 'firebase/auth';
 import { auth, db } from '../../lib/firebase';
 

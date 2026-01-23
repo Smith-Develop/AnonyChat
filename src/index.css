@@ -29,12 +29,26 @@ html.dark body,
   --color-secondary: #9ca3af !important;
 }
 
-body {
+html,
+body,
+#root {
+  height: 100%;
+  height: 100dvh;
+  /* Mobile viewport fix */
   margin: 0;
-  min-height: 100vh;
+  padding: 0;
+  overflow: hidden;
+  /* Prevent body scroll, handle scroll in containers */
+}
+
+body {
   background-color: var(--color-background);
   color: var(--color-text);
   transition: background-color 0.3s ease, color 0.3s ease;
+  width: 100%;
+  position: fixed;
+  /* Lock body on mobile */
+  inset: 0;
 }
 
 /* Override Tailwind background colors to use theme */

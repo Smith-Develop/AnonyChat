@@ -1,10 +1,12 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
     onAuthStateChanged,
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
-    signOut as firebaseSignOut
+    signOut as firebaseSignOut,
+    setPersistence,
+    browserSessionPersistence
 } from 'firebase/auth';
 import type { User } from 'firebase/auth';
 import { auth, db as firestore } from '../lib/firebase';
@@ -35,6 +37,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        // Set persistence to SESSION (clears on tab close)
+        setPersistence(auth, browserSessionPersistence)
+            .catch((error) => {
+                console.error("Error setting persistence:", error);
+            });
+
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             setUser(currentUser);
             if (!currentUser) {
@@ -47,16 +55,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     console.log('Restored encryption key from sessionStorage');
                     setEncryptionKey(storedKey);
                 } else {
-                    console.warn('No encryption key in sessionStorage - user may need to re-login');
+                    console.warn('No encryption key in sessionStorage');
                 }
             }
             setLoading(false);
         });
+
         return unsubscribe;
     }, []);
 
+
+
     const login = async (email: string, pass: string) => {
-        // 1. Authenticate with Firebase
+        // 1. Set persistence (just in case)
+        await setPersistence(auth, browserSessionPersistence);
+
+        // 2. Authenticate
         const userCredential = await signInWithEmailAndPassword(auth, email, pass);
 
         // 2. Derive key from password 
@@ -67,10 +81,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         sessionStorage.setItem('encryptionKey', key);
         console.log('Encryption key derived and stored');
 
-        // 4. Request notification permission
+        // 4. Request notification permission (non-blocking)
         console.log('Requesting notification permission...');
-        const granted = await NotificationService.requestPermission();
-        console.log('Notification permission:', granted ? 'granted' : 'denied');
+        NotificationService.requestPermission().then(granted => {
+            console.log('Notification permission:', granted ? 'granted' : 'denied');
+        }).catch(err => console.error('Error requesting notification permission:', err));
     };
 
     const register = async (email: string, pass: string, username: string) => {
@@ -99,10 +114,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         sessionStorage.setItem('encryptionKey', key);
         console.log('Encryption key derived and stored for new user');
 
-        // 5. Request notification permission
+        // 5. Request notification permission (non-blocking)
         console.log('Requesting notification permission...');
-        const granted = await NotificationService.requestPermission();
-        console.log('Notification permission:', granted ? 'granted' : 'denied');
+        NotificationService.requestPermission().then(granted => {
+            console.log('Notification permission:', granted ? 'granted' : 'denied');
+        }).catch(err => console.error('Error requesting notification permission:', err));
     };
 
     const logout = async () => {

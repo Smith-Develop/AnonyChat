@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { updateProfile, updatePassword } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import type { User } from 'firebase/auth';
+
 
 export default function Profile() {
     const { user } = useAuth();
