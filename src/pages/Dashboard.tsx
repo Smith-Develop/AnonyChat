@@ -53,11 +53,30 @@ export default function Dashboard() {
             `}>
                 <div className="p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 flex flex-col gap-3 shrink-0">
                     <div className="flex justify-between items-center">
-                        <div>
-                            <h1 className="font-bold text-xl text-gray-800 dark:text-white tracking-tight">Chats</h1>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Logged in as {user?.email}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
+                        <Link to="/profile" className="flex items-center gap-3 hover:bg-gray-200 dark:hover:bg-gray-700/50 p-2 -ml-2 rounded-xl transition-colors group w-full mr-2">
+                            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center overflow-hidden border border-blue-200 dark:border-blue-800 shrink-0">
+                                {user?.photoURL ? (
+                                    <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" />
+                                ) : (
+                                    <span className="text-sm font-bold text-blue-600 dark:text-blue-400 uppercase">
+                                        {user?.email?.substring(0, 2) || 'US'}
+                                    </span>
+                                )}
+                            </div>
+                            <div className="flex flex-col flex-1 min-w-0">
+                                <span className="font-bold text-gray-900 dark:text-white text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+                                    {user?.displayName || user?.email?.split('@')[0] || 'User'}
+                                </span>
+                                <span className="text-[10px] text-gray-500 dark:text-gray-400 font-medium truncate">
+                                    {user?.email}
+                                </span>
+                            </div>
+                            <svg className="w-5 h-5 text-gray-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                            </svg>
+                        </Link>
+
+                        <div className="flex items-center gap-1">
                             <button
                                 onClick={() => setShowPreview(!showPreview)}
                                 className={`p-2 rounded-xl transition-colors ${showPreview ? 'text-blue-600 bg-blue-50 dark:bg-blue-900/20' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
@@ -82,7 +101,16 @@ export default function Dashboard() {
                                 </Link>
                             )}
                             <DarkModeToggle />
-                            <button onClick={() => logout()} className="text-sm font-medium text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 transition-colors">Logout</button>
+                            <button
+                                onClick={() => logout()}
+                                className="flex items-center gap-1 ml-1 text-sm font-medium text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 transition-colors p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+                                title="Logout"
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                                <span className="hidden sm:inline">Logout</span>
+                            </button>
                         </div>
                     </div>
                     {notificationPermission === 'default' && (

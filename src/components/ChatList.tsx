@@ -97,21 +97,10 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
 
     return (
         <div className="flex flex-col h-full bg-white dark:bg-gray-800">
-            {/* New Chat Button Area */}
-            <div className="p-4 border-b border-gray-100 dark:border-gray-700">
-                <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 font-medium"
-                >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                    </svg>
-                    New Chat
-                </button>
-            </div>
+
 
             {/* Chat List */}
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 overflow-y-auto pb-20 scrollbar-thin dark:scrollbar-thumb-gray-600 scrollbar-thumb-gray-300">
                 {chats?.map(chat => (
                     <div
                         key={chat.id}
@@ -159,6 +148,21 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
                     </div>
                 )}
             </div>
+
+            {/* Floating Action Button (FAB) */}
+            {!activeChatId && (
+                <div className="absolute bottom-6 right-6 z-10">
+                    <button
+                        onClick={() => setIsModalOpen(true)}
+                        className="w-14 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-blue-500/30"
+                        title="New Chat"
+                    >
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                        </svg>
+                    </button>
+                </div>
+            )}
 
             {/* New Chat Modal */}
             {isModalOpen && (

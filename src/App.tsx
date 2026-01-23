@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
 import AccessDenied from './pages/AccessDenied';
 import Seed from './pages/Seed';
+import Profile from './pages/Profile';
 
 function App() {
     return (
@@ -23,6 +24,14 @@ function App() {
                         element={
                             <ProtectedRoute requireAdmin={true}>
                                 <Admin />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/profile"
+                        element={
+                            <ProtectedRoute>
+                                <Profile />
                             </ProtectedRoute>
                         }
                     />
