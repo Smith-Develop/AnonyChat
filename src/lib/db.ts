@@ -15,6 +15,7 @@ export interface Chat {
     lastMessageTimestamp?: number;
     unreadCount: number;
     name?: string; // For groups
+    photoURL?: string; // Cached avatar url
 }
 
 export interface Message {

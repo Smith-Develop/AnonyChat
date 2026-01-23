@@ -1,0 +1,64 @@
+{
+    "appTitle": "AnonyChat",
+    "dashboard": {
+        "title": "Mensajes",
+        "noChats": "No hay chats activos",
+        "startChat": "Haz clic en \"Nuevo Chat\" para comenzar.",
+        "newChat": "Nuevo Chat",
+        "searchPlaceholder": "Buscar usuarios...",
+        "searchHelp": "Ingresa email o usuario exacto",
+        "searching": "Buscando...",
+        "startChatBtn": "Iniciar Chat",
+        "logout": "Cerrar Sesión",
+        "myProfile": "Mi Perfil",
+        "adminPanel": "Panel de Admin",
+        "enableNotifications": "Activar Notificaciones",
+        "userNotFound": "Usuario no encontrado",
+        "logoutConfirmTitle": "¿Cerrar Sesión?",
+        "logoutConfirmText": "¿Estás seguro de que quieres salir?",
+        "cancel": "Cancelar",
+        "confirmLogout": "Salir"
+    },
+    "profile": {
+        "title": "Tu Perfil",
+        "chooseAvatar": "Elige Avatar",
+        "chooseAvatarHelp": "Selecciona un avatar predeterminado para actualizar tu foto de perfil.",
+        "changePassword": "Cambiar Contraseña",
+        "changePasswordHelp": "Asegúrate de usar una contraseña larga y aleatoria para mantenerte seguro.",
+        "newPassword": "Nueva Contraseña",
+        "confirmPassword": "Confirmar Contraseña",
+        "updatePassword": "Actualizar Contraseña",
+        "updating": "Actualizando...",
+        "passwordUpdated": "¡Contraseña actualizada con éxito!",
+        "passwordMismatch": "Las contraseñas no coinciden",
+        "passwordTooShort": "La contraseña debe tener al menos 6 caracteres",
+        "language": "Idioma",
+        "selectLanguage": "Seleccionar Idioma"
+    },
+    "chatRoom": {
+        "activeNow": "Activo Ahora",
+        "typeMessage": "Escribe tu mensaje...",
+        "deleteChat": "Eliminar Chat",
+        "deleteModalTitle": "¿Eliminar Chat?",
+        "deleteModalText": "Se eliminarán todos los mensajes. Esta acción no se puede deshacer.",
+        "cancel": "Cancelar",
+        "delete": "Eliminar",
+        "errorDeleting": "Error al eliminar el chat",
+        "loadingKey": "Cargando clave..."
+    },
+    "common": {
+        "unknown": "Desconocido",
+        "user": "Usuario",
+        "error": "Error",
+        "loading": "Cargando..."
+    },
+    "login": {
+        "welcome": "¡Bienvenido! Inicia sesión.",
+        "email": "Correo Electrónico",
+        "password": "Contraseña",
+        "submit": "Iniciar Sesión",
+        "emailPlaceholder": "tu@email.com",
+        "passwordPlaceholder": "••••••••",
+        "footer": "© 2024 AnonyChat. Seguro y Privado."
+    }
+}

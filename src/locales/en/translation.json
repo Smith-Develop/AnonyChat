@@ -1,0 +1,64 @@
+{
+    "appTitle": "AnonyChat",
+    "dashboard": {
+        "title": "Messages",
+        "noChats": "No active chats.",
+        "startChat": "Click \"New Chat\" to start.",
+        "newChat": "New Chat",
+        "searchPlaceholder": "Username or Email",
+        "searchHelp": "Search is case-insensitive.",
+        "searching": "Searching...",
+        "startChatBtn": "Start Chat",
+        "logout": "Logout",
+        "myProfile": "My Profile",
+        "adminPanel": "Admin Panel",
+        "enableNotifications": "Enable Notifications",
+        "userNotFound": "User not found",
+        "logoutConfirmTitle": "Log Out?",
+        "logoutConfirmText": "Are you sure you want to log out?",
+        "cancel": "Cancel",
+        "confirmLogout": "Log Out"
+    },
+    "profile": {
+        "title": "Your Profile",
+        "chooseAvatar": "Choose Avatar",
+        "chooseAvatarHelp": "Select a preset avatar to update your profile picture.",
+        "changePassword": "Change Password",
+        "changePasswordHelp": "Ensure your account is using a long, random password to stay secure.",
+        "newPassword": "New Password",
+        "confirmPassword": "Confirm Password",
+        "updatePassword": "Update Password",
+        "updating": "Updating...",
+        "passwordUpdated": "Password updated successfully!",
+        "passwordMismatch": "Passwords don't match",
+        "passwordTooShort": "Password must be at least 6 characters",
+        "language": "Language",
+        "selectLanguage": "Select Language"
+    },
+    "chatRoom": {
+        "activeNow": "Active Now",
+        "typeMessage": "Type your message...",
+        "deleteChat": "Delete Chat",
+        "deleteModalTitle": "Delete Chat?",
+        "deleteModalText": "All messages will be deleted. This action cannot be undone.",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "errorDeleting": "Error deleting chat",
+        "loadingKey": "Loading key..."
+    },
+    "common": {
+        "unknown": "Unknown",
+        "user": "User",
+        "error": "Error",
+        "loading": "Loading..."
+    },
+    "login": {
+        "welcome": "Welcome back! Please login.",
+        "email": "Email",
+        "password": "Password",
+        "submit": "Log In",
+        "emailPlaceholder": "your@email.com",
+        "passwordPlaceholder": "••••••••",
+        "footer": "© 2024 AnonyChat. Secure & Private."
+    }
+}

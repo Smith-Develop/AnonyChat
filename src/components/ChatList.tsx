@@ -4,6 +4,9 @@ import { db } from '../lib/db'; // Dexie
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db as firestore, auth } from '../lib/firebase';
 import { format } from 'date-fns';
+import { decryptMessage } from '../lib/crypto';
+import { useAuth } from '../context/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 interface ChatListProps {
     onSelectChat: (chatId: string) => void;
@@ -11,8 +14,27 @@ interface ChatListProps {
     showPreview: boolean;
 }
 
+// Helper component for decrypted preview
+function DecryptedPreview({ content, encryptionKey }: { content: string, encryptionKey: string | null }) {
+    if (!content) return <span className="text-gray-400 italic">No messages</span>;
+    if (!encryptionKey) return <span className="text-gray-400">••••••••••••</span>;
+
+    try {
+        const decrypted = decryptMessage(content, encryptionKey);
+        return (
+            <span className="text-gray-500 dark:text-gray-400 truncate block">
+                {decrypted}
+            </span>
+        );
+    } catch (e) {
+        return <span className="text-red-400 text-xs">Error decrypting</span>;
+    }
+}
+
 export default function ChatList({ onSelectChat, activeChatId, showPreview }: ChatListProps) {
+    const { t } = useTranslation();
     const chats = useLiveQuery(() => db.chats.orderBy('lastMessageTimestamp').reverse().toArray());
+    const { encryptionKey } = useAuth(); // Get key for decryption
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -28,11 +50,6 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
         try {
             console.log('Searching for user:', normalizedQuery);
 
-            // 1. Find user by email OR username in Firestore (trying both logic)
-            // Note: Since we want case-insensitive for username match if possible, but Firestore is exact match.
-            // We assume users are stored/queried by exact match or we rely on the normalized input if that's the convention.
-            // Given the requirement "names should not have uppercase", we assume stored usernames are lowercase.
-
             let q = query(collection(firestore, 'users'), where('email', '==', normalizedQuery));
             let snapshot = await getDocs(q);
 
@@ -43,7 +60,7 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
             }
 
             if (snapshot.empty) {
-                setError('User not found. Check the username or email.');
+                setError(t('dashboard.userNotFound') || 'User not found'); // Needs key
                 setIsLoading(false);
                 return;
             }
@@ -73,7 +90,8 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
                 type: 'private' as const,
                 unreadCount: 0,
                 lastMessageTimestamp: Date.now(),
-                name: recipientData.username || recipientData.email
+                name: recipientData.username || recipientData.email,
+                photoURL: recipientData.photoURL
             };
 
             await db.chats.put(newChat);
@@ -82,7 +100,7 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
 
         } catch (err) {
             console.error(err);
-            setError('Error creating chat. Please try again.');
+            setError(t('common.error'));
         } finally {
             setIsLoading(false);
         }
@@ -96,9 +114,7 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
     };
 
     return (
-        <div className="flex flex-col h-full bg-white dark:bg-gray-800">
-
-
+        <div className="flex flex-col h-full bg-white dark:bg-gray-800 relative">
             {/* Chat List */}
             <div className="flex-1 overflow-y-auto pb-20 scrollbar-thin dark:scrollbar-thumb-gray-600 scrollbar-thumb-gray-300">
                 {chats?.map(chat => (
@@ -113,27 +129,44 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
                             }
                         `}
                     >
-                        <div className="flex justify-between items-start mb-1">
-                            <h3 className={`font-semibold text-sm ${activeChatId === chat.id ? 'text-blue-900 dark:text-blue-100' : 'text-gray-900 dark:text-gray-100'}`}>
-                                {chat.name || 'Unknown'}
-                            </h3>
-                            {chat.lastMessageTimestamp && (
-                                <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
-                                    {format(new Date(chat.lastMessageTimestamp), 'HH:mm')}
-                                </span>
-                            )}
-                        </div>
-                        <div className="flex justify-between items-center">
-                            <p className="text-sm text-gray-500 dark:text-gray-400 truncate max-w-[85%]">
-                                {showPreview
-                                    ? (chat.lastMessage ? decryptPreview(chat.lastMessage) : 'No messages yet')
-                                    : '••••••••••••'}
-                            </p>
-                            {chat.unreadCount > 0 && (
-                                <span className="bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
-                                    {chat.unreadCount}
-                                </span>
-                            )}
+                        <div className="flex items-center gap-3">
+                            {/* Avatar */}
+                            <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700 shrink-0 border border-gray-100 dark:border-gray-600">
+                                {chat.photoURL ? (
+                                    <img src={chat.photoURL} alt={chat.name} className="w-full h-full object-cover" />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-gray-500 font-bold bg-gray-100 dark:bg-gray-800">
+                                        {chat.name?.substring(0, 2).toUpperCase() || '??'}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="flex-1 min-w-0">
+                                <div className="flex justify-between items-start mb-0.5">
+                                    <h3 className={`font-semibold text-sm truncate pr-2 ${activeChatId === chat.id ? 'text-blue-900 dark:text-blue-100' : 'text-gray-900 dark:text-gray-100'}`}>
+                                        {chat.name || t('common.unknown')}
+                                    </h3>
+                                    {chat.lastMessageTimestamp && (
+                                        <span className="text-[10px] text-gray-400 dark:text-gray-500 font-medium whitespace-nowrap">
+                                            {format(new Date(chat.lastMessageTimestamp), 'HH:mm')}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex justify-between items-center">
+                                    <div className="text-sm text-gray-500 dark:text-gray-400 truncate max-w-[90%]">
+                                        {showPreview ? (
+                                            <DecryptedPreview content={chat.lastMessage || ''} encryptionKey={encryptionKey} />
+                                        ) : (
+                                            '••••••••••••'
+                                        )}
+                                    </div>
+                                    {chat.unreadCount > 0 && (
+                                        <span className="bg-blue-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-sm min-w-[1.25rem] text-center ml-2">
+                                            {chat.unreadCount}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 ))}
@@ -143,8 +176,8 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
                         <svg className="w-12 h-12 mb-2 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                         </svg>
-                        <p className="text-sm">No active chats.</p>
-                        <p className="text-xs mt-1">Click "New Chat" to start.</p>
+                        <p className="text-sm">{t('dashboard.noChats')}</p>
+                        <p className="text-xs mt-1">{t('dashboard.startChat')}</p>
                     </div>
                 )}
             </div>
@@ -155,7 +188,7 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
                     <button
                         onClick={() => setIsModalOpen(true)}
                         className="w-14 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-blue-500/30"
-                        title="New Chat"
+                        title={t('dashboard.newChat')}
                     >
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -170,7 +203,7 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
                     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all scale-100">
                         <div className="p-6">
                             <div className="flex justify-between items-center mb-6">
-                                <h3 className="text-xl font-bold text-gray-900 dark:text-white">Start New Chat</h3>
+                                <h3 className="text-xl font-bold text-gray-900 dark:text-white">{t('dashboard.newChat')}</h3>
                                 <button onClick={closeModal} className="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
                                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -181,11 +214,11 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
                             <form onSubmit={handleCreateChat} className="space-y-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                                        Username or Email
+                                        {t('dashboard.searchPlaceholder')}
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="alice"
+                                        placeholder={t('dashboard.searchPlaceholder')}
                                         className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
                                         value={searchQuery}
                                         onChange={e => setSearchQuery(e.target.value)}
@@ -193,7 +226,7 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
                                         required
                                     />
                                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                                        Search is case-insensitive. Try searching for a username.
+                                        {t('dashboard.searchHelp')}
                                     </p>
                                 </div>
 
@@ -217,10 +250,10 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
                                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                             </svg>
-                                            Searching...
+                                            {t('dashboard.searching')}
                                         </>
                                     ) : (
-                                        'Start Chat'
+                                        t('dashboard.startChatBtn')
                                     )}
                                 </button>
                             </form>
@@ -230,22 +263,4 @@ export default function ChatList({ onSelectChat, activeChatId, showPreview }: Ch
             )}
         </div>
     );
-}
-
-// Helper to show something safe if specific logic needed, though we store encrypted.
-// For the LIST, we assume we might need to decrypt it to show preview??
-// Wait, "Messages NUNCA se guardan en la nube". Locally they are encrypted.
-// If I want to show preview in list, I must decrypt it.
-// I can only decrypt if I have the key.
-// Accessing the key here directly is hard without context.
-// Ideally pass `encryptionKey` or handle it.
-// For MVP, I'll just show "Encrypted Message" or try to hook into context if passed.
-// But `ChatList` is inside Layout. I can use `useAuth`.
-
-function decryptPreview(_ciphertext: string) {
-    // We can't decrypt here effectively in the render loop without the key.
-    // For now, return "Message..." to avoid performance hit or clutter.
-    return "Message...";
-    // Real implementation: We might store a 'preview' field in cleartext? NO, that defeats local privacy if check is physical.
-    // OR we use the key from useAuth to decrypt on the fly.
 }

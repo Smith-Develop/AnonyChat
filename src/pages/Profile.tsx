@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { updateProfile, updatePassword } from 'firebase/auth';
+import { doc, getDoc, updateDoc } from 'firebase/firestore'; // Added updateDoc
+import { db } from '../lib/firebase';
+import { useTranslation } from 'react-i18next';
 
 const PRESET_AVATARS = [
     'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
@@ -14,8 +17,9 @@ const PRESET_AVATARS = [
 ];
 
 export default function Profile() {
+    const { t, i18n } = useTranslation();
     const { user } = useAuth();
-
+    const [isAdmin, setIsAdmin] = useState(false);
 
     // Password State
     const [newPassword, setNewPassword] = useState('');
@@ -28,18 +32,30 @@ export default function Profile() {
     const [selectedAvatar, setSelectedAvatar] = useState(user?.photoURL || PRESET_AVATARS[0]);
     const [isSavingAvatar, setIsSavingAvatar] = useState(false);
 
+    useEffect(() => {
+        const checkAdmin = async () => {
+            if (user) {
+                const snap = await getDoc(doc(db, 'users', user.uid));
+                if (snap.exists() && snap.data().role === 'admin') {
+                    setIsAdmin(true);
+                }
+            }
+        };
+        checkAdmin();
+    }, [user]);
+
     const handleUpdatePassword = async (e: React.FormEvent) => {
         e.preventDefault();
         setPasswordError('');
         setPasswordSuccess('');
 
         if (newPassword !== confirmPassword) {
-            setPasswordError("Passwords don't match");
+            setPasswordError(t('profile.passwordMismatch'));
             return;
         }
 
         if (newPassword.length < 6) {
-            setPasswordError("Password must be at least 6 characters");
+            setPasswordError(t('profile.passwordTooShort'));
             return;
         }
 
@@ -48,7 +64,7 @@ export default function Profile() {
         setIsSavingPassword(true);
         try {
             await updatePassword(user, newPassword);
-            setPasswordSuccess("Password updated successfully!");
+            setPasswordSuccess(t('profile.passwordUpdated'));
             setNewPassword('');
             setConfirmPassword('');
         } catch (err: any) {
@@ -56,7 +72,7 @@ export default function Profile() {
             if (err.code === 'auth/requires-recent-login') {
                 setPasswordError("Please logout and login again to change your password.");
             } else {
-                setPasswordError("Error updating password: " + err.message);
+                setPasswordError(t('common.error') + ": " + err.message);
             }
         } finally {
             setIsSavingPassword(false);
@@ -68,7 +84,14 @@ export default function Profile() {
         setSelectedAvatar(url);
         setIsSavingAvatar(true);
         try {
+            // 1. Update Auth Profile
             await updateProfile(user, { photoURL: url });
+
+            // 2. Update Firestore User Document (Crucial for other users to see it)
+            const userRef = doc(db, 'users', user.uid);
+            await updateDoc(userRef, { photoURL: url });
+
+            // Optional: Update local state immediately if needed, though user.photoURL should update
         } catch (err) {
             console.error("Error updating avatar", err);
         } finally {
@@ -87,7 +110,7 @@ export default function Profile() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                             </svg>
                         </Link>
-                        <h1 className="text-xl font-bold tracking-tight">Your Profile</h1>
+                        <h1 className="text-xl font-bold tracking-tight">{t('profile.title')}</h1>
                     </div>
                 </div>
             </div>
@@ -106,16 +129,62 @@ export default function Profile() {
                         )}
                     </div>
                     <div>
-                        <h2 className="text-lg font-bold">{user?.displayName || 'User'}</h2>
+                        <h2 className="text-lg font-bold">{user?.displayName || t('common.user')}</h2>
                         <p className="text-sm text-gray-500 dark:text-gray-400">{user?.email}</p>
+                    </div>
+                </div>
+
+                {/* Admin Dashboard Button */}
+                {isAdmin && (
+                    <Link
+                        to="/admin"
+                        className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-3 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-purple-500/20 transition-all hover:scale-[1.02]"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        {t('dashboard.adminPanel')}
+                    </Link>
+                )}
+
+                {/* Language Selector */}
+                <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                    <div className="p-6 border-b border-gray-100 dark:border-gray-800">
+                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('profile.language')}</h2>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('profile.selectLanguage')}</p>
+                    </div>
+                    <div className="p-6">
+                        <div className="flex gap-4">
+                            <button
+                                onClick={() => i18n.changeLanguage('en')}
+                                className={`flex-1 py-3 px-4 rounded-xl border-2 font-medium transition-all flex items-center justify-center gap-2
+                                    ${i18n.language.startsWith('en')
+                                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
+                                        : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 text-gray-700 dark:text-gray-300'
+                                    }`}
+                            >
+                                <span className="text-xl">🇺🇸</span> English
+                            </button>
+                            <button
+                                onClick={() => i18n.changeLanguage('es')}
+                                className={`flex-1 py-3 px-4 rounded-xl border-2 font-medium transition-all flex items-center justify-center gap-2
+                                    ${i18n.language.startsWith('es')
+                                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
+                                        : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 text-gray-700 dark:text-gray-300'
+                                    }`}
+                            >
+                                <span className="text-xl">🇪🇸</span> Español
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 {/* Avatar Selection Card */}
                 <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
                     <div className="p-6 border-b border-gray-100 dark:border-gray-800">
-                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Choose Avatar</h2>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Select a preset avatar to update your profile picture.</p>
+                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('profile.chooseAvatar')}</h2>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('profile.chooseAvatarHelp')}</p>
                     </div>
                     <div className="p-6">
                         <div className="grid grid-cols-4 sm:grid-cols-7 gap-4">
@@ -143,29 +212,29 @@ export default function Profile() {
                 {/* Password Change Card */}
                 <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
                     <div className="p-6 border-b border-gray-100 dark:border-gray-800">
-                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Change Password</h2>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Ensure your account is using a long, random password to stay secure.</p>
+                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('profile.changePassword')}</h2>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('profile.changePasswordHelp')}</p>
                     </div>
                     <div className="p-6">
                         <form onSubmit={handleUpdatePassword} className="space-y-4 max-w-md">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">New Password</label>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.newPassword')}</label>
                                 <input
                                     type="password"
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
                                     className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all dark:text-white"
-                                    placeholder="Min. 6 characters"
+                                    placeholder={t('profile.newPassword')}
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Confirm Password</label>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.confirmPassword')}</label>
                                 <input
                                     type="password"
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                     className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all dark:text-white"
-                                    placeholder="Re-enter password"
+                                    placeholder={t('profile.confirmPassword')}
                                 />
                             </div>
 
@@ -186,7 +255,7 @@ export default function Profile() {
                                 disabled={isSavingPassword || !newPassword}
                                 className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-2.5 px-6 rounded-xl transition-colors shadow-lg shadow-blue-500/20"
                             >
-                                {isSavingPassword ? 'Updating...' : 'Update Password'}
+                                {isSavingPassword ? t('profile.updating') : t('profile.updatePassword')}
                             </button>
                         </form>
                     </div>

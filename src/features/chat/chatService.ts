@@ -107,11 +107,27 @@ export const ChatService = {
 
                 const chat = await db.chats.get(targetChatId);
                 if (chat) {
-                    await db.chats.update(targetChatId, {
+                    const updates: any = {
                         lastMessage: encryptedContent,
                         lastMessageTimestamp: Date.now(),
                         unreadCount: (chat.unreadCount || 0) + 1
-                    });
+                    };
+
+                    // Auto-heal: If photoURL is missing, try to fetch it
+                    if (!chat.photoURL) {
+                        try {
+                            const { doc, getDoc } = await import('firebase/firestore');
+                            const { db: firestore } = await import('../../lib/firebase');
+                            const senderDoc = await getDoc(doc(firestore, 'users', data.senderId));
+                            if (senderDoc.exists()) {
+                                updates.photoURL = senderDoc.data().photoURL;
+                            }
+                        } catch (e) {
+                            console.error('Failed to fetch avatar during update', e);
+                        }
+                    }
+
+                    await db.chats.update(targetChatId, updates);
                 } else {
                     // Create new chat - need to fetch sender's info from Firestore
                     console.log('Creating new chat for sender:', data.senderId);
@@ -124,6 +140,7 @@ export const ChatService = {
                         const senderDoc = await getDoc(doc(firestore, 'users', data.senderId));
                         const senderData = senderDoc.data();
                         const senderName = senderData?.username || senderData?.email || 'Unknown User';
+                        const senderPhoto = senderData?.photoURL; // Get photoURL
 
                         console.log('Fetched sender name:', senderName);
 
@@ -134,7 +151,8 @@ export const ChatService = {
                             lastMessage: encryptedContent,
                             lastMessageTimestamp: Date.now(),
                             unreadCount: 1,
-                            name: senderName
+                            name: senderName,
+                            photoURL: senderPhoto // Store photoURL
                         });
                     } catch (error) {
                         console.error('Failed to fetch sender info:', error);
@@ -217,5 +235,31 @@ export const ChatService = {
         await db.chats.delete(chatId);
 
         console.log('Chat and all messages deleted:', chatId);
+    },
+
+    // Sync profiles (Backfill avatars)
+    syncProfiles: async () => {
+        const chats = await db.chats.toArray();
+        const { doc, getDoc } = await import('firebase/firestore'); // Dynamic import
+        const { db: firestore } = await import('../../lib/firebase');
+
+        for (const chat of chats) {
+            // If missing photoURL or check randomly/periodically? For now, if missing.
+            if (!chat.photoURL) {
+                try {
+                    const userDoc = await getDoc(doc(firestore, 'users', chat.id));
+                    if (userDoc.exists()) {
+                        const data = userDoc.data();
+                        await db.chats.update(chat.id, {
+                            photoURL: data.photoURL,
+                            name: data.username || chat.name // Also sync name if better
+                        });
+                        console.log(`Synced profile for ${chat.name}`);
+                    }
+                } catch (e) {
+                    console.error(`Failed to sync profile for ${chat.id}`, e);
+                }
+            }
+        }
     }
 };
