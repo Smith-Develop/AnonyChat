@@ -145,6 +145,10 @@ La aplicación está construida de manera modular utilizando React y TypeScript.
     npm run dev
     ```
 
+5.  **Inicialización (Primer Usuario)**
+    Para crear el primer usuario administrador, navega a la ruta `/seed` (ej. `http://localhost:5173/seed`). Esto reseteará los usuarios de prueba y creará un admin por defecto si es necesario.
+    *Nota: Elimina o protege esta ruta en producción.*
+
 ## 📦 Despliegue
 
 ### Vercel (Recomendado)
