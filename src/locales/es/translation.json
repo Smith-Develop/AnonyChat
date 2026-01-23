@@ -61,5 +61,13 @@
         "emailPlaceholder": "tu@email.com",
         "passwordPlaceholder": "••••••••",
         "footer": "© 2024 AnonyChat. Seguro y Privado."
+    },
+    "register": {
+        "title": "Crear Cuenta",
+        "subtitle": "Únete a la mensajería privada",
+        "username": "Nombre de Usuario",
+        "usernamePlaceholder": "tu_usuario",
+        "submit": "Registrarse",
+        "loginLink": "¿Ya tienes cuenta? Inicia Sesión"
     }
 }
