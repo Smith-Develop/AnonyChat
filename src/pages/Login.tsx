@@ -99,7 +99,13 @@ export default function Login() {
                         {t('login.submit')}
                     </button>
 
-                    {/* Explicitly no register link here */}
+                    <button
+                        type="button"
+                        onClick={() => window.location.href = '/register'}
+                        className="w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    >
+                        {t('login.register')}
+                    </button>
                 </form>
 
                 <p className="mt-8 text-center text-xs text-gray-400 dark:text-gray-500">

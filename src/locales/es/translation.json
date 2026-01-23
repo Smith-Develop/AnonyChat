@@ -57,6 +57,7 @@
         "email": "Correo Electrónico",
         "password": "Contraseña",
         "submit": "Iniciar Sesión",
+        "register": "Registrarse",
         "emailPlaceholder": "tu@email.com",
         "passwordPlaceholder": "••••••••",
         "footer": "© 2024 AnonyChat. Seguro y Privado."
