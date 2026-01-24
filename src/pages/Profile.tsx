@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { usePin } from '../context/PinContext';
 import { updateProfile, updatePassword } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore'; // Added updateDoc
 import { db } from '../lib/firebase';
@@ -15,6 +16,97 @@ const PRESET_AVATARS = [
     'https://api.dicebear.com/7.x/bottts/svg?seed=Bot2',
     'https://api.dicebear.com/7.x/shapes/svg?seed=Shape1',
 ];
+
+const PinManagement = () => {
+    const { t } = useTranslation();
+    const { hasPin, setPin, removePin } = usePin();
+    const [pinInput, setPinInput] = useState('');
+    const [isEditing, setIsEditing] = useState(false);
+
+    const handleSavePin = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (pinInput.length === 4) {
+            await setPin(pinInput);
+            setPinInput('');
+            setIsEditing(false);
+            alert(t('security.pinSetSuccess'));
+        }
+    };
+
+    const handleRemovePin = () => {
+        if (window.confirm('Are you sure you want to remove the PIN?')) {
+            removePin();
+            alert(t('security.pinRemoved'));
+        }
+    };
+
+    if (!isEditing && !hasPin) {
+        return (
+            <button
+                onClick={() => setIsEditing(true)}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-lg shadow-blue-500/20"
+            >
+                {t('security.createPin')}
+            </button>
+        );
+    }
+
+    if (!isEditing && hasPin) {
+        return (
+            <div className="space-y-3">
+                <button
+                    onClick={() => setIsEditing(true)}
+                    className="w-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white font-bold py-3 px-4 rounded-xl transition-colors border border-gray-200 dark:border-gray-700"
+                >
+                    {t('security.changePin')}
+                </button>
+                <button
+                    onClick={handleRemovePin}
+                    className="w-full bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 font-bold py-3 px-4 rounded-xl transition-colors border border-red-100 dark:border-red-900/30"
+                >
+                    {t('security.removePin')}
+                </button>
+            </div>
+        );
+    }
+
+    return (
+        <form onSubmit={handleSavePin} className="space-y-4">
+            <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    {hasPin ? t('security.changePin') : t('security.createPin')}
+                </label>
+                <div className="flex gap-2">
+                    <input
+                        type="password"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        value={pinInput}
+                        onChange={(e) => setPinInput(e.target.value)}
+                        placeholder={t('security.pinPlaceholder')}
+                        className="flex-1 bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all dark:text-white text-center text-lg tracking-widest"
+                        maxLength={4}
+                        autoFocus
+                    />
+                    <button
+                        type="button"
+                        onClick={() => { setIsEditing(false); setPinInput(''); }}
+                        className="px-4 py-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                    >
+                        {t('dashboard.cancel')}
+                    </button>
+                </div>
+            </div>
+            <button
+                type="submit"
+                disabled={pinInput.length !== 4}
+                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-lg shadow-blue-500/20"
+            >
+                {t('profile.updatePassword')}
+            </button>
+        </form>
+    );
+};
 
 export default function Profile() {
     const { t, i18n } = useTranslation();
@@ -129,7 +221,7 @@ export default function Profile() {
                         )}
                     </div>
                     <div>
-                        <h2 className="text-lg font-bold">{user?.displayName || t('common.user')}</h2>
+                        <h2 className="text-lg font-bold">{user?.email}</h2>
                         <p className="text-sm text-gray-500 dark:text-gray-400">{user?.email}</p>
                     </div>
                 </div>
@@ -206,6 +298,17 @@ export default function Profile() {
                                 </button>
                             ))}
                         </div>
+                    </div>
+                </div>
+
+                {/* PIN Management Card */}
+                <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                    <div className="p-6 border-b border-gray-100 dark:border-gray-800">
+                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('security.enablePin')}</h2>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('security.enablePinHelp')}</p>
+                    </div>
+                    <div className="p-6">
+                        <PinManagement />
                     </div>
                 </div>
 
