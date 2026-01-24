@@ -50,7 +50,8 @@
         "unknown": "Unknown",
         "user": "User",
         "error": "Error",
-        "loading": "Loading..."
+        "loading": "Loading...",
+        "save": "Save"
     },
     "login": {
         "welcome": "Welcome back! Please login.",

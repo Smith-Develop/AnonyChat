@@ -102,7 +102,7 @@ const PinManagement = () => {
                 disabled={pinInput.length !== 4}
                 className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-lg shadow-blue-500/20"
             >
-                {t('profile.updatePassword')}
+                {t('common.save') || "Save"}
             </button>
         </form>
     );

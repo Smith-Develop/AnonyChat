@@ -50,7 +50,8 @@
         "unknown": "Desconocido",
         "user": "Usuario",
         "error": "Error",
-        "loading": "Cargando..."
+        "loading": "Cargando...",
+        "save": "Guardar"
     },
     "login": {
         "welcome": "¡Bienvenido! Inicia sesión.",

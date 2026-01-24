@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react'; // Checking I still need to fix lint if I touch this line, wait I already fixed it in previous turn?
+import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { useAuth } from './AuthContext';
+import CryptoJS from 'crypto-js';
 
 interface PinContextType {
     isLocked: boolean;
@@ -35,29 +36,28 @@ export const PinProvider: React.FC<PinProviderProps> = ({ children }) => {
         return !!localStorage.getItem(PIN_STORAGE_KEY);
     });
 
-    // Helper to hash PIN
+    // Helper to hash PIN using crypto-js (Works in HTTP/insecure contexts)
     const hashPin = async (pin: string): Promise<string> => {
-        const msgBuffer = new TextEncoder().encode(pin);
-        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        return hashHex;
+        return CryptoJS.SHA256(pin).toString();
     };
 
     const verifyPin = async (pin: string): Promise<boolean> => {
         const storedHash = localStorage.getItem(PIN_STORAGE_KEY);
-        if (!storedHash) return true; // No PIN set, generic success? Or fail? Logic: if no pin, why verify?
+        if (!storedHash) return true;
 
         const inputHash = await hashPin(pin);
         return inputHash === storedHash;
     };
 
     const setPin = async (pin: string) => {
-        const hash = await hashPin(pin);
-        localStorage.setItem(PIN_STORAGE_KEY, hash);
-        setHasPin(true);
-        // Don't necessarily lock immediately, or maybe yes? 
-        // Typically setting it doesn't lock, but next suspension will.
+        try {
+            const hash = await hashPin(pin);
+            localStorage.setItem(PIN_STORAGE_KEY, hash);
+            setHasPin(true);
+        } catch (e) {
+            console.error("PinContext: setPin failed", e);
+            throw e;
+        }
     };
 
     const removePin = () => {
