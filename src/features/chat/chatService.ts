@@ -226,6 +226,13 @@ export const ChatService = {
         }
     },
 
+    // Delete ALL chats and messages (Danger Zone)
+    deleteAllChats: async () => {
+        await db.messages.clear();
+        await db.chats.clear();
+        console.log('All chats and messages deleted from local DB.');
+    },
+
     // Delete chat and all its messages
     deleteChat: async (chatId: string) => {
         // Delete all messages for this chat

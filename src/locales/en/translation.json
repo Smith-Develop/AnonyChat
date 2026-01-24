@@ -33,7 +33,11 @@
         "passwordMismatch": "Passwords don't match",
         "passwordTooShort": "Password must be at least 6 characters",
         "language": "Language",
-        "selectLanguage": "Select Language"
+        "selectLanguage": "Select Language",
+        "dangerZone": "Danger Zone",
+        "deleteAllChats": "Delete All Chats",
+        "deleteAllChatsConfirm": "Are you sure? This will permanently delete all your messages from this device.",
+        "chatsDeleted": "All chats have been deleted"
     },
     "chatRoom": {
         "activeNow": "Active Now",
@@ -50,7 +54,8 @@
         "unknown": "Unknown",
         "user": "User",
         "error": "Error",
-        "loading": "Loading..."
+        "loading": "Loading...",
+        "save": "Save"
     },
     "login": {
         "welcome": "Welcome back! Please login.",
@@ -61,5 +66,29 @@
         "emailPlaceholder": "your@email.com",
         "passwordPlaceholder": "••••••••",
         "footer": "© 2024 AnonyChat. Secure & Private."
+    },
+    "register": {
+        "title": "Create Account",
+        "subtitle": "Join private messaging",
+        "username": "Username",
+        "usernamePlaceholder": "your_username",
+        "submit": "Register",
+        "loginLink": "Already have an account? Log In"
+    },
+    "security": {
+        "enterPin": "Enter your PIN",
+        "createPin": "Create Security PIN",
+        "changePin": "Change PIN",
+        "removePin": "Disable PIN",
+        "pinPlaceholder": "4 digits",
+        "incorrectPin": "Incorrect PIN",
+        "locked": "Application Locked",
+        "unlock": "Unlock",
+        "forgotPin": "Forgot PIN? (Logout)",
+        "pinSetSuccess": "PIN set successfully",
+        "pinRemoved": "PIN disabled",
+        "enablePin": "PIN Protection",
+        "enablePinHelp": "Require PIN when returning to app",
+        "maxAttemptsReached": "Too many incorrect attempts. Logging out for security."
     }
 }

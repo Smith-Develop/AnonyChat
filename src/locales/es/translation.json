@@ -33,7 +33,11 @@
         "passwordMismatch": "Las contraseñas no coinciden",
         "passwordTooShort": "La contraseña debe tener al menos 6 caracteres",
         "language": "Idioma",
-        "selectLanguage": "Seleccionar Idioma"
+        "selectLanguage": "Seleccionar Idioma",
+        "dangerZone": "Zona de Peligro",
+        "deleteAllChats": "Eliminar Todos los Chats",
+        "deleteAllChatsConfirm": "¿Estás seguro? Esto eliminará permanentemente todos tus mensajes de este dispositivo.",
+        "chatsDeleted": "Todos los chats han sido eliminados"
     },
     "chatRoom": {
         "activeNow": "Activo Ahora",
@@ -50,7 +54,8 @@
         "unknown": "Desconocido",
         "user": "Usuario",
         "error": "Error",
-        "loading": "Cargando..."
+        "loading": "Cargando...",
+        "save": "Guardar"
     },
     "login": {
         "welcome": "¡Bienvenido! Inicia sesión.",
@@ -61,5 +66,29 @@
         "emailPlaceholder": "tu@email.com",
         "passwordPlaceholder": "••••••••",
         "footer": "© 2024 AnonyChat. Seguro y Privado."
+    },
+    "register": {
+        "title": "Crear Cuenta",
+        "subtitle": "Únete a la mensajería privada",
+        "username": "Nombre de Usuario",
+        "usernamePlaceholder": "tu_usuario",
+        "submit": "Registrarse",
+        "loginLink": "¿Ya tienes cuenta? Inicia Sesión"
+    },
+    "security": {
+        "enterPin": "Introduce tu PIN",
+        "createPin": "Crear PIN de Seguridad",
+        "changePin": "Cambiar PIN",
+        "removePin": "Desactivar PIN",
+        "pinPlaceholder": "4 dígitos",
+        "incorrectPin": "PIN Incorrecto",
+        "locked": "Aplicación Bloqueada",
+        "unlock": "Desbloquear",
+        "forgotPin": "¿Olvidaste tu PIN? (Cerrar Sesión)",
+        "pinSetSuccess": "PIN configurado con éxito",
+        "pinRemoved": "PIN desactivado",
+        "enablePin": "Protección con PIN",
+        "enablePinHelp": "Solicitar PIN al volver a la app",
+        "maxAttemptsReached": "Demasiados intentos incorrectos. Cerrando sesión por seguridad."
     }
 }
