@@ -33,7 +33,11 @@
         "passwordMismatch": "Las contraseñas no coinciden",
         "passwordTooShort": "La contraseña debe tener al menos 6 caracteres",
         "language": "Idioma",
-        "selectLanguage": "Seleccionar Idioma"
+        "selectLanguage": "Seleccionar Idioma",
+        "dangerZone": "Zona de Peligro",
+        "deleteAllChats": "Eliminar Todos los Chats",
+        "deleteAllChatsConfirm": "¿Estás seguro? Esto eliminará permanentemente todos tus mensajes de este dispositivo.",
+        "chatsDeleted": "Todos los chats han sido eliminados"
     },
     "chatRoom": {
         "activeNow": "Activo Ahora",
