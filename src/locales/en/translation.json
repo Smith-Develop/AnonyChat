@@ -84,6 +84,7 @@
         "pinSetSuccess": "PIN set successfully",
         "pinRemoved": "PIN disabled",
         "enablePin": "PIN Protection",
-        "enablePinHelp": "Require PIN when returning to app"
+        "enablePinHelp": "Require PIN when returning to app",
+        "maxAttemptsReached": "Too many incorrect attempts. Logging out for security."
     }
 }

@@ -84,6 +84,7 @@
         "pinSetSuccess": "PIN configurado con éxito",
         "pinRemoved": "PIN desactivado",
         "enablePin": "Protección con PIN",
-        "enablePinHelp": "Solicitar PIN al volver a la app"
+        "enablePinHelp": "Solicitar PIN al volver a la app",
+        "maxAttemptsReached": "Demasiados intentos incorrectos. Cerrando sesión por seguridad."
     }
 }

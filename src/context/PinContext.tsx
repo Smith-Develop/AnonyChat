@@ -31,7 +31,9 @@ const PIN_STORAGE_KEY = 'anonychat_pin_hash';
 export const PinProvider: React.FC<PinProviderProps> = ({ children }) => {
     const { user } = useAuth();
     // Start unlocked. Only lock on background->foreground transition.
-    const [isLocked, setIsLocked] = useState<boolean>(false);
+    const [isLocked, setIsLocked] = useState<boolean>(() => {
+        return !!localStorage.getItem(PIN_STORAGE_KEY);
+    });
     const [hasPin, setHasPin] = useState<boolean>(() => {
         return !!localStorage.getItem(PIN_STORAGE_KEY);
     });

@@ -11,6 +11,7 @@ export default function PinLockScreen() {
     const [pin, setPin] = useState('');
     const [error, setError] = useState(false);
     const [shake, setShake] = useState(false);
+    const [attempts, setAttempts] = useState(0);
 
     // Auto-focus logic
     const inputRef = useRef<HTMLInputElement>(null);
@@ -19,6 +20,7 @@ export default function PinLockScreen() {
         if (isLocked) {
             setPin('');
             setError(false);
+            setAttempts(0);
             // Small delay to ensure render
             setTimeout(() => inputRef.current?.focus(), 100);
         }
@@ -36,10 +38,19 @@ export default function PinLockScreen() {
             if (isValid) {
                 unlock();
             } else {
-                setError(true);
-                setShake(true);
-                setPin('');
-                setTimeout(() => setShake(false), 500);
+                const newAttempts = attempts + 1;
+                setAttempts(newAttempts);
+
+                if (newAttempts >= 4) {
+                    alert(t('security.maxAttemptsReached'));
+                    await logout();
+                    unlock();
+                } else {
+                    setError(true);
+                    setShake(true);
+                    setPin('');
+                    setTimeout(() => setShake(false), 500);
+                }
             }
         }
     };
