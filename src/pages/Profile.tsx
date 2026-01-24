@@ -1,25 +1,131 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { usePin } from '../context/PinContext';
 import { updateProfile, updatePassword } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore'; // Added updateDoc
 import { db } from '../lib/firebase';
 import { useTranslation } from 'react-i18next';
 
 const PRESET_AVATARS = [
-    'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
-    'https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka',
-    'https://api.dicebear.com/7.x/avataaars/svg?seed=Zoe',
-    'https://api.dicebear.com/7.x/avataaars/svg?seed=Jack',
-    'https://api.dicebear.com/7.x/bottts/svg?seed=Bot1',
-    'https://api.dicebear.com/7.x/bottts/svg?seed=Bot2',
-    'https://api.dicebear.com/7.x/shapes/svg?seed=Shape1',
+    'https://api.dicebear.com/7.x/lorelei/svg?seed=Felix',
+    'https://api.dicebear.com/7.x/lorelei/svg?seed=Aneka',
+    'https://api.dicebear.com/7.x/lorelei/svg?seed=Zoe',
+    'https://api.dicebear.com/7.x/lorelei/svg?seed=Jack',
+    'https://api.dicebear.com/7.x/notionists/svg?seed=Oliver',
+    'https://api.dicebear.com/7.x/notionists/svg?seed=Maya',
+    'https://api.dicebear.com/7.x/notionists/svg?seed=Luna',
+    'https://api.dicebear.com/7.x/notionists/svg?seed=Bear',
+    'https://api.dicebear.com/7.x/adventurer/svg?seed=Midnight',
+    'https://api.dicebear.com/7.x/adventurer/svg?seed=Shadow',
+    'https://api.dicebear.com/7.x/adventurer/svg?seed=Spark',
+    'https://api.dicebear.com/7.x/adventurer/svg?seed=Willow',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=Sasha',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=Leo',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=Misty',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=Coco',
+
+
 ];
+
+import { ChatService } from '../features/chat/chatService';
+
+const PinManagement = () => {
+    const { t } = useTranslation();
+    const { hasPin, setPin, removePin } = usePin();
+    const [pinInput, setPinInput] = useState('');
+    const [isEditing, setIsEditing] = useState(false);
+
+    const handleSavePin = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (pinInput.length === 4) {
+            await setPin(pinInput);
+            setPinInput('');
+            setIsEditing(false);
+            alert(t('security.pinSetSuccess'));
+        }
+    };
+
+    const handleRemovePin = () => {
+        if (window.confirm('Are you sure you want to remove the PIN?')) {
+            removePin();
+            alert(t('security.pinRemoved'));
+        }
+    };
+
+    if (!isEditing && !hasPin) {
+        return (
+            <button
+                onClick={() => setIsEditing(true)}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-lg shadow-blue-500/20"
+            >
+                {t('security.createPin')}
+            </button>
+        );
+    }
+
+    if (!isEditing && hasPin) {
+        return (
+            <div className="space-y-3">
+                <button
+                    onClick={() => setIsEditing(true)}
+                    className="w-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white font-bold py-3 px-4 rounded-xl transition-colors border border-gray-200 dark:border-gray-700"
+                >
+                    {t('security.changePin')}
+                </button>
+                <button
+                    onClick={handleRemovePin}
+                    className="w-full bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 font-bold py-3 px-4 rounded-xl transition-colors border border-red-100 dark:border-red-900/30"
+                >
+                    {t('security.removePin')}
+                </button>
+            </div>
+        );
+    }
+
+    return (
+        <form onSubmit={handleSavePin} className="space-y-4">
+            <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    {hasPin ? t('security.changePin') : t('security.createPin')}
+                </label>
+                <div className="flex gap-2">
+                    <input
+                        type="password"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        value={pinInput}
+                        onChange={(e) => setPinInput(e.target.value)}
+                        placeholder={t('security.pinPlaceholder')}
+                        className="flex-1 bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all dark:text-white text-center text-lg tracking-widest"
+                        maxLength={4}
+                        autoFocus
+                    />
+                    <button
+                        type="button"
+                        onClick={() => { setIsEditing(false); setPinInput(''); }}
+                        className="px-4 py-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                    >
+                        {t('dashboard.cancel')}
+                    </button>
+                </div>
+            </div>
+            <button
+                type="submit"
+                disabled={pinInput.length !== 4}
+                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-lg shadow-blue-500/20"
+            >
+                {t('common.save') || "Save"}
+            </button>
+        </form>
+    );
+};
 
 export default function Profile() {
     const { t, i18n } = useTranslation();
     const { user } = useAuth();
     const [isAdmin, setIsAdmin] = useState(false);
+    const [displayName, setDisplayName] = useState(user?.displayName || '');
 
     // Password State
     const [newPassword, setNewPassword] = useState('');
@@ -36,8 +142,14 @@ export default function Profile() {
         const checkAdmin = async () => {
             if (user) {
                 const snap = await getDoc(doc(db, 'users', user.uid));
-                if (snap.exists() && snap.data().role === 'admin') {
-                    setIsAdmin(true);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (data.role === 'admin') {
+                        setIsAdmin(true);
+                    }
+                    if (data.username) {
+                        setDisplayName(data.username);
+                    }
                 }
             }
         };
@@ -99,6 +211,16 @@ export default function Profile() {
         }
     };
 
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+    const scroll = (direction: 'left' | 'right') => {
+        if (scrollContainerRef.current) {
+            const { current } = scrollContainerRef;
+            const scrollAmount = direction === 'left' ? -200 : 200;
+            current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        }
+    };
+
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 font-sans transition-colors duration-200 h-screen w-full overflow-y-auto scrollbar-thin">
             {/* Header */}
@@ -129,7 +251,7 @@ export default function Profile() {
                         )}
                     </div>
                     <div>
-                        <h2 className="text-lg font-bold">{user?.displayName || t('common.user')}</h2>
+                        <h2 className="text-lg font-bold">{displayName || t('common.user')}</h2>
                         <p className="text-sm text-gray-500 dark:text-gray-400">{user?.email}</p>
                     </div>
                 </div>
@@ -186,14 +308,36 @@ export default function Profile() {
                         <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('profile.chooseAvatar')}</h2>
                         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('profile.chooseAvatarHelp')}</p>
                     </div>
-                    <div className="p-6">
-                        <div className="grid grid-cols-4 sm:grid-cols-7 gap-4">
+                    <div className="p-6 relative group">
+                        {/* Left Arrow */}
+                        <button
+                            onClick={() => scroll('left')}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 p-2 bg-white/80 dark:bg-gray-800/80 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-0 hidden sm:flex items-center justify-center hover:bg-white dark:hover:bg-gray-700 text-gray-700 dark:text-white"
+                            aria-label="Scroll Left"
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+                        </button>
+
+                        {/* Right Arrow */}
+                        <button
+                            onClick={() => scroll('right')}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 p-2 bg-white/80 dark:bg-gray-800/80 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-0 hidden sm:flex items-center justify-center hover:bg-white dark:hover:bg-gray-700 text-gray-700 dark:text-white"
+                            aria-label="Scroll Right"
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                        </button>
+
+                        <div
+                            ref={scrollContainerRef}
+                            className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-700 hover:scrollbar-thumb-blue-400 dark:hover:scrollbar-thumb-blue-600 scrollbar-track-transparent snap-x scrollbar-thumb-rounded-full flex-nowrap"
+                        >
                             {PRESET_AVATARS.map((url, idx) => (
                                 <button
                                     key={idx}
                                     onClick={() => handleUpdateAvatar(url)}
                                     className={`
-                                        relative rounded-full aspect-square overflow-hidden transition-all
+                                        flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 snap-center
+                                        relative rounded-full overflow-hidden transition-all
                                         ${selectedAvatar === url ? 'ring-4 ring-blue-500 ring-offset-2 dark:ring-offset-gray-900 scale-110' : 'hover:scale-105 opacity-80 hover:opacity-100'}
                                     `}
                                 >
@@ -206,6 +350,17 @@ export default function Profile() {
                                 </button>
                             ))}
                         </div>
+                    </div>
+                </div>
+
+                {/* PIN Management Card */}
+                <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                    <div className="p-6 border-b border-gray-100 dark:border-gray-800">
+                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('security.enablePin')}</h2>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('security.enablePinHelp')}</p>
+                    </div>
+                    <div className="p-6">
+                        <PinManagement />
                     </div>
                 </div>
 
@@ -258,6 +413,28 @@ export default function Profile() {
                                 {isSavingPassword ? t('profile.updating') : t('profile.updatePassword')}
                             </button>
                         </form>
+                    </div>
+                </div>
+
+                {/* Danger Zone */}
+                <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-red-100 dark:border-red-900/30 overflow-hidden">
+                    <div className="p-6 border-b border-gray-100 dark:border-gray-800">
+                        <h2 className="text-lg font-semibold text-red-600 dark:text-red-400">{t('profile.dangerZone')}</h2>
+                    </div>
+                    <div className="p-6">
+                        <button
+                            onClick={async () => {
+                                if (window.confirm(t('profile.deleteAllChatsConfirm'))) {
+                                    await ChatService.deleteAllChats();
+                                    alert(t('profile.chatsDeleted'));
+                                    // Optional: Redirect or refresh
+                                    window.location.href = '/';
+                                }
+                            }}
+                            className="w-full bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 font-bold py-3 px-4 rounded-xl transition-colors border border-red-100 dark:border-red-900/30"
+                        >
+                            {t('profile.deleteAllChats')}
+                        </button>
                     </div>
                 </div>
 
