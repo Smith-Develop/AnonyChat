@@ -7,10 +7,12 @@ AnonyChat es una aplicación de mensajería segura y centrada en la privacidad, 
 ## ✨ Características Principales
 
 - **🔐 Cifrado de Extremo a Extremo**: Los mensajes se cifran en tu dispositivo antes de enviarse y solo el destinatario puede descifrarlos.
+- **🔢 Sistema de Seguridad PIN**: Bloqueo automático de la app al minimizar y cierre de sesión automático tras 4 intentos fallidos.
 - **☁️ Persistencia Cero**: El servidor actúa solo como un retransmisor. Los mensajes se eliminan de Firebase Realtime Database instantáneamente después de la entrega.
 - **� Sistema de Notificaciones Inteligente**: Notificaciones push integradas con sonidos personalizables y alertas visuales.
 - **�📱 PWA Ready**: Instalable como una aplicación nativa en móviles y escritorio con capacidades offline.
-- **👤 Avatares de Usuario**: Fotos de perfil personalizables sincronizadas entre dispositivos.
+- **�️ Control Total de Datos**: "Zona de Peligro" permite eliminar permanentemente todo el historial de chats local.
+- **�👤 Avatares de Usuario**: Fotos de perfil personalizables sincronizadas entre dispositivos.
 - **🌍 Internacionalización**: Soporte completo para Español (🇪🇸) e Inglés (🇺🇸).
 - **🛡️ Panel de Admin**: Panel especializado para gestión de usuarios y monitoreo del sistema.
 - **🌙 Modo Oscuro**: Cambio de tema claro/oscuro integrado.
